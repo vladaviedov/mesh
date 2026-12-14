@@ -2,7 +2,7 @@
  * @file main.c
  * @author Vladyslav Aviedov <vladaviedov at protonmail dot com>
  * @version 0.3.0
- * @date 2023-2024
+ * @date 2023-2026
  * @license GPLv3.0
  */
 #define _POSIX_C_SOURCE 200809L
@@ -13,8 +13,9 @@
 #include <string.h>
 #include <unistd.h>
 
-#include <nanorl/nanorl.h>
 #include <c-utils/vector.h>
+#include <nanorl/escape.h>
+#include <nanorl/nanorl.h>
 
 #include "core/eval.h"
 #include "core/scope.h"
@@ -23,6 +24,7 @@
 #include "grammar/ast.h"
 #include "grammar/expand.h"
 #include "grammar/parse.h"
+#include "nrl/histarr.h"
 #include "util/error.h"
 
 #define PS1_ROOT "# "
@@ -34,6 +36,8 @@
 #define MESH_VERSION "0.3.0"
 #endif
 
+static nrl_config prompt_config;
+
 void run_from_stream(FILE *stream);
 static void set_vars(void);
 static void run_script(const char *filename);
@@ -44,6 +48,13 @@ int main(int argc, char **argv) {
 
 	set_vars();
 	scope_init();
+
+	// Setup nanorl
+	prompt_config = nrl_default_config();
+	prompt_config.custom_ignore_default = true;
+	nrl_escape_handler *custom_handlers[]
+		= { &histarr_arrow_up, &histarr_arrow_down, NULL };
+	prompt_config.custom_handlers = custom_handlers;
 
 	context_hist_init();
 	context_select("history");
@@ -100,11 +111,10 @@ int main(int argc, char **argv) {
 void run_from_stream(FILE *stream) {
 	int last_result = 0;
 
-	nrl_config config = nrl_default_config();
-	config.prompt = vars_get("PS1");
-
+	prompt_config.prompt = vars_get("PS1");
 	nrl_error err;
-	char *input = nanorl(&config, &err);
+	char *input = nanorl(&prompt_config, &err);
+	histarr_reset_pos();
 
 	switch (err) {
 	case NRL_ERROR_INTERRUPT:
@@ -114,7 +124,7 @@ void run_from_stream(FILE *stream) {
 		if (stream == stdin) {
 			putchar('\n');
 		}
-		exit(1);	
+		exit(1);
 	case NRL_ERROR_EOF: // fallthrough
 		exit(0);
 	case NRL_ERROR_ARG:
