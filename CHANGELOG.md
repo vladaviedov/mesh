@@ -1,6 +1,24 @@
 # Changelog
 
+## 0.4.0 (draft)
+
+- Add context store (saving contexts to disk)
+- Disable warnings in release builds
+- New meta commands:
+    - `:a` / `:add`
+    - `:r` / `:replace`
+    - `:ctx import` / `:ctx export`
+    - `:store load/ls/edit/reload/save`
+- Alias `:c` -> `:ctx`
+- Add library: `vladaviedov/nanorl`
+- Migrate to `nanorl 2.0`
+- Implement up/down arrow navigation on history
+- Current issues
+    - Async lists are parsed but not implemented
+- Allow Unicode characters to be used (UTF-8)
+
 ## 0.3.0
+
 - Variable scope, positional arguments
 - Implemented `$@` and `$#`
 - License with GPLv3.0
@@ -31,12 +49,14 @@
     - Async lists are parsed but not implemented
 
 ## 0.2.0
+
 - Variable and command expansion
 - Implemented some `:ctx` subcommands
 - `:asroot` can use both sudo and doas or environment `ASROOTCMD`
 - Save command execution result (`$?`)
 
 ## 0.1.0
+
 - Vector library
 - Command entry, parsing and splitting
 - Normal command lists (semicolon separated)
