@@ -46,6 +46,10 @@ install:
 clean:
 	rm -rf $(BUILD)
 
+.PHONY: dev
+dev:
+	@printf "%s\n" $(CFLAGS) $(CFLAGS_DEBUG) > compile_flags.txt
+
 # Formatting
 FORMAT=clang-format
 FORMAT_CHECK_FLAGS=--dry-run --Werror

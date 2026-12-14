@@ -11,6 +11,7 @@ Unix shell implementation (incomplete) but with meta commands.
 - Flex.
 
 ## Build
+
 ```
 git submodule update --init
 make
@@ -18,6 +19,7 @@ make
 
 ### Development
 
+- `make dev` - Generate `compile_flags.txt` for `clangd`.
 - `make release` - Build release binary (same as `make`).
 - `make debug` - Build debug binary.
 - `make clean` - Remove build files.

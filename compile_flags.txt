@@ -1,5 +1,0 @@
--Wall
--Wextra
--g
--Ibuild/include
--std=c99
