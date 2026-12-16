@@ -1,7 +1,7 @@
 /**
  * @file core/exec.c
  * @author Vladyslav Aviedov <vladaviedov at protonmail dot com>
- * @version 0.3.0
+ * @version 0.4.0
  * @date 2023-2024
  * @license GPLv3.0
  * @brief Execute external programs with fork.

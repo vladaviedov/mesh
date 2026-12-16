@@ -1,7 +1,7 @@
 /**
  * @file nrl/histarr.c
  * @author Vladyslav Aviedov <vladaviedov at protonmail dot com>
- * @version n/a
+ * @version 0.4.0
  * @date 2026
  * @license GPLv3.0
  * @brief History arrow handler for nanorl.

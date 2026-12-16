@@ -5,11 +5,14 @@
 - Add context store (saving contexts to disk)
 - Disable warnings in release builds
 - New meta commands:
-    - `:a` / `:add`
-    - `:r` / `:replace`
+    - `:add`
+    - `:replace`
     - `:ctx import` / `:ctx export`
     - `:store load/ls/edit/reload/save`
-- Alias `:c` -> `:ctx`
+- New aliases:
+    - `:a` -> `:add`
+    - `:r` -> `:replace`
+    - `:c` -> `:ctx`
 - Add library: `vladaviedov/nanorl`
 - Migrate to `nanorl 2.0`
 - Implement up/down arrow navigation on history

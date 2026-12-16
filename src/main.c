@@ -1,7 +1,7 @@
 /**
  * @file main.c
  * @author Vladyslav Aviedov <vladaviedov at protonmail dot com>
- * @version 0.3.0
+ * @version 0.4.0
  * @date 2023-2026
  * @license GPLv3.0
  */
@@ -33,7 +33,7 @@
 #define PID_STR_MAX_LEN 32
 
 #ifndef MESH_VERSION
-#define MESH_VERSION "0.3.0"
+#define MESH_VERSION "0.4.0"
 #endif
 
 static nrl_config prompt_config;
