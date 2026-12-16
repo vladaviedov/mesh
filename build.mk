@@ -29,7 +29,6 @@ install:
 	cp $(TARGET) $(PREFIX)/bin
 	# gzip -c $(MAN_PAGE) > $(PREFIX)/share/man/man1/mesh.1.gz
 
-
 # Templates
 define make_build_dir
 $(1):
