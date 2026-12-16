@@ -2,7 +2,7 @@
  * @file ext/store.c
  * @author Vladyslav Aviedov <vladaviedov at protonmail dot com>
  * @version 0.4.0
- * @date 2024
+ * @date 2024-2026
  * @license GPLv3.0
  * @brief Mesh context store access.
  */
@@ -33,6 +33,7 @@
 static store_item_vector *store_list = NULL;
 
 static int load_directory(const char *root);
+static void delete_store(void);
 
 int store_load(void) {
 	char *ctx_path = fs_path_malloc();
@@ -69,7 +70,7 @@ const store_item_vector *store_get_list(void) {
 
 static int load_directory(const char *root) {
 	if (store_list != NULL) {
-		vec_delete(store_list);
+		delete_store();
 	}
 	store_list = vec_new(sizeof(store_item));
 
@@ -175,4 +176,14 @@ next_1:
 
 	closedir(store_dir);
 	return has_error ? -1 : 0;
+}
+
+static void delete_store(void) {
+	for (uint32_t i = 0; i < store_list->count; i++) {
+		store_item *item = vec_at_mut(store_list, i);
+		free(item->filename);
+		free(item->name);
+	}
+
+	vec_delete(store_list);
 }

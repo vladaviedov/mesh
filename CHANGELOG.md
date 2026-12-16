@@ -4,6 +4,7 @@
 
 - New meta commands:
     - `:store where`
+- Fix store paths and loading issues
 
 ## 0.4.0
 
