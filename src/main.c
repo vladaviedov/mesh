@@ -165,6 +165,7 @@ static void set_vars(void) {
 	// PWD
 	char *pwd = getcwd(NULL, 0);
 	vars_set("PWD", pwd);
+	vars_secret_set("PWD", pwd);
 	free(pwd);
 }
 

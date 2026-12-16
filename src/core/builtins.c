@@ -11,6 +11,7 @@
 
 #include <errno.h>
 #include <signal.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -37,6 +38,7 @@ static cmd_res shell_export(uint32_t argc, char **argv);
 static cmd_res shell_exec(uint32_t argc, char **argv);
 static cmd_res shell_true(unused uint32_t argc, unused char **argv);
 static cmd_res shell_false(unused uint32_t argc, unused char **argv);
+static cmd_res shell_pwd(uint32_t argc, char **argv);
 
 // Builtin registry
 static const builtin registry[] = {
@@ -47,6 +49,7 @@ static const builtin registry[] = {
 	{ .name = "exec", .func = &shell_exec },
 	{ .name = "true", .func = &shell_true },
 	{ .name = "false", .func = &shell_false },
+	{ .name = "pwd", .func = &shell_pwd },
 };
 static const size_t registry_length = sizeof(registry) / sizeof(builtin);
 
@@ -130,6 +133,7 @@ static cmd_res shell_cd(uint32_t argc, char **argv) {
 	vars_set("OLDPWD", vars_get("PWD"));
 	char *pwd = getcwd(NULL, 0);
 	vars_set("PWD", pwd);
+	vars_secret_set("PWD", pwd);
 	free(pwd);
 
 	return CMDRES_OK;
@@ -181,4 +185,25 @@ static cmd_res shell_true(unused uint32_t argc, unused char **argv) {
 
 static cmd_res shell_false(unused uint32_t argc, unused char **argv) {
 	return CMDRES_GENERAL;
+}
+
+static cmd_res shell_pwd(uint32_t argc, char **argv) {
+	bool flag_p = false;
+	for (uint32_t i = 1; i < argc; i++) {
+		if (strcmp(argv[i], "-P") == 0) {
+			flag_p = true;
+		} else if (strcmp(argv[i], "-L") == 0) {
+			flag_p = false;
+		}
+	}
+
+	if (flag_p) {
+		char *real_pwd = getcwd(NULL, 0);
+		printf("%s\n", real_pwd);
+		free(real_pwd);
+		return CMDRES_OK;
+	}
+
+	printf("%s\n", vars_secret_get("PWD"));
+	return CMDRES_OK;
 }
