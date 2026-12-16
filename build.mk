@@ -1,6 +1,5 @@
-LIBUTILS_CONFIG="$(PWD)/lib/libutils.conf $(PWD)/lib/nanorl/lib/libutils.conf"
+LIBUTILS_CONFIG=$(PWD)/lib/libutils.conf
 LIBUTILS=$(BUILD)/lib/libutils.a
-LIBNRL=$(BUILD)/lib/libnanorl.a
 
 BUILD_DIRS=$(BUILD) \
 		   $(BUILD)/lib \
@@ -63,11 +62,7 @@ $(LIBUTILS): lib/c-utils
 		CONFIG_PATH=$(LIBUTILS_CONFIG) \
 		BUILD=$(BUILD)
 
-$(LIBNRL): lib/nanorl $(LIBUTILS)
-	$(MAKE) -C $< $(TASK) \
-		BUILD=$(BUILD)
-
-$(TARGET): $(BUILD) $(LIBUTILS) $(LIBNRL) $(OBJS) $(YACC_OBJ) $(FLEX_OBJ)
+$(TARGET): $(BUILD) $(LIBUTILS) $(OBJS) $(YACC_OBJ) $(FLEX_OBJ)
 	$(CC) -o $@ $(OBJS) $(YACC_OBJ) $(FLEX_OBJ) $(LDFLAGS)
 
 # Build root

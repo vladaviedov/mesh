@@ -8,7 +8,11 @@ export CFLAGS=-I$(BUILD)/include -std=c99 -DMESH_VERSION=$(VERSION)
 export CFLAGS_RELEASE=-O2 -w
 export CFLAGS_DEBUG=-Wall -Wextra -g -DDEBUG=1
 export CFLAGS_GEN=-D_POSIX_C_SOURCE=200809L
-export LDFLAGS=-L$(BUILD)/lib -lutils $(BUILD)/lib/libnanorl.a
+ifeq ($(STATIC),1)
+export LDFLAGS=-L$(BUILD)/lib $(BUILD)/lib/libutils.a $(BUILD)/lib/libnanorl.a
+else
+export LDFLAGS=-L$(BUILD)/lib $(BUILD)/lib/libutils.a -lnanorl
+endif
 
 export FLEX=flex
 export FLEX_FLAGS=
@@ -21,7 +25,11 @@ export YACC_INPUT=$(PWD)/src/grammar/mesh.y
 export OBJ_DIR=
 export TASK=
 
+ifeq ($(STATIC),1)
+BUILD_MK=$(PWD)/build_static.mk
+else
 BUILD_MK=$(PWD)/build.mk
+endif
 
 # Build tasks
 .PHONY: release
