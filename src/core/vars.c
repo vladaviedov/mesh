@@ -2,7 +2,7 @@
  * @file core/vars.c
  * @author Vladyslav Aviedov <vladaviedov at protonmail dot com>
  * @version 0.4.0
- * @date 2023-2024
+ * @date 2023-2026
  * @license GPLv3.0
  * @brief Environment variables.
  */
@@ -25,18 +25,19 @@ typedef struct {
 
 typedef vector sh_var_vector;
 
-// Env var vector
+// Environment variable storage
 static sh_var_vector *env_vars = NULL;
 // Export counter
 static uint32_t export_count = 0;
 
 static char *sh_var_to_string(const sh_var *var);
 static sh_var *find_sh_var(const char *key, uint32_t *index);
+static void delete_env_vars(void);
 
 void vars_import(char *const *env) {
 	// Reset env vars if populated
 	if (env_vars != NULL) {
-		vec_delete(env_vars);
+		delete_env_vars();
 		export_count = 0;
 	}
 
@@ -213,4 +214,15 @@ static sh_var *find_sh_var(const char *key, uint32_t *index) {
 	}
 
 	return NULL;
+}
+
+static void delete_env_vars(void) {
+	for (uint32_t i = 0; i < env_vars->count; i++) {
+		sh_var *item = vec_at_mut(env_vars, i);
+		free(item->key);
+		free(item->value);
+	}
+
+	vec_delete(env_vars);
+	env_vars = NULL;
 }

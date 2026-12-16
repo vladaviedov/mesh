@@ -186,4 +186,5 @@ static void delete_store(void) {
 	}
 
 	vec_delete(store_list);
+	store_list = NULL;
 }
