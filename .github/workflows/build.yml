@@ -23,7 +23,7 @@ jobs:
           cd lib/c-utils
           git fetch --tags 
       - name: build
-        run: make CC=${{ matrix.cc }}
+        run: make STATIC=1 CC=${{ matrix.cc }}
   
   macos-build:
     name: MacOS Build
@@ -40,4 +40,4 @@ jobs:
           cd lib/c-utils
           git fetch --tags 
       - name: build
-        run: make CC=${{ matrix.cc }}
+        run: make STATIC=1 CC=${{ matrix.cc }}
