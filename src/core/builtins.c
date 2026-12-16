@@ -2,7 +2,7 @@
  * @file core/builtins.c
  * @author Vladyslav Aviedov <vladaviedov at protonmail dot com>
  * @version 0.4.0
- * @date 2023-2024
+ * @date 2023-2026
  * @license GPLv3.0
  * @brief Shell built-ins.
  */
@@ -35,6 +35,8 @@ static cmd_res shell_cd(uint32_t argc, char **argv);
 static cmd_res shell_set(uint32_t argc, char **argv);
 static cmd_res shell_export(uint32_t argc, char **argv);
 static cmd_res shell_exec(uint32_t argc, char **argv);
+static cmd_res shell_true(unused uint32_t argc, unused char **argv);
+static cmd_res shell_false(unused uint32_t argc, unused char **argv);
 
 // Builtin registry
 static const builtin registry[] = {
@@ -43,6 +45,8 @@ static const builtin registry[] = {
 	{ .name = "set", .func = &shell_set },
 	{ .name = "export", .func = &shell_export },
 	{ .name = "exec", .func = &shell_exec },
+	{ .name = "true", .func = &shell_true },
+	{ .name = "false", .func = &shell_false },
 };
 static const size_t registry_length = sizeof(registry) / sizeof(builtin);
 
@@ -168,5 +172,13 @@ static cmd_res shell_exec(uint32_t argc, char **argv) {
 	execvp(exec_argv[0], exec_argv);
 
 	print_error("exec: %s: command not found\n", exec_argv[0]);
+	return CMDRES_GENERAL;
+}
+
+static cmd_res shell_true(unused uint32_t argc, unused char **argv) {
+	return CMDRES_OK;
+}
+
+static cmd_res shell_false(unused uint32_t argc, unused char **argv) {
 	return CMDRES_GENERAL;
 }
