@@ -1,0 +1,43 @@
+# This PKGBUILD is not published to the AUR
+# Maintainer: Vladyslav Aviedov <vladaviedov at protonmail dot com>
+_pkgname=mesh
+pkgname=mesh-git
+pkgver=0.3.0.r37.595f6bb
+pkgrel=1
+pkgdesc="Unix shell with meta commands"
+arch=('x86_64')
+url='https://github.com/vladaviedov/mesh'
+license=('GPL-3.0-only')
+depends=('nanorl')
+makedepends=('git')
+provides=('mesh')
+conflicts=('mesh')
+source=("${_pkgname}::git+https://github.com/vladaviedov/mesh.git"
+	"c-utils::git+https://github.com/vladaviedov/c-utils.git")
+sha256sums=('SKIP'
+            'SKIP')
+
+pkgver() {
+	cd "${_pkgname}"
+	git describe --long --abbrev=7 --tags | sed 's/\([^-]*-\)g/r\1/;s/-/./g'
+}
+
+prepare() {
+	cd "${_pkgname}"
+	git submodule init
+
+	# c-utils submodule
+	git config submodule.libs/c-utils.url "$srcdir/c-utils"
+	git -c protocol.file.allow=always submodule update
+}
+
+build() {
+	cd "${_pkgname}"
+
+	make release -j"$(nproc)"
+}
+
+package() {
+	cd "${_pkgname}"
+	make install PREFIX="$pkgdir/usr"
+}
