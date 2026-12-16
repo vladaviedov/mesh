@@ -2,7 +2,7 @@
  * @file ext/meta.c
  * @author Vladyslav Aviedov <vladaviedov at protonmail dot com>
  * @version 0.4.0
- * @date 2023-2024
+ * @date 2023-2026
  * @license GPLv3.0
  * @brief Mesh meta-commands.
  */
@@ -63,6 +63,7 @@ static int meta_store_save(uint32_t argc, char **argv, unused char **command);
 static int meta_store_ls(uint32_t argc, char **argv, unused char **command);
 static int meta_store_edit(uint32_t argc, char **argv, char **command);
 static int meta_store_reload(uint32_t argc, char **argv, unused char **command);
+static int meta_store_where(uint32_t argc, char **argv, unused char **command);
 
 static const meta registry[] = {
 	{ .name = ":a", .func = &meta_add, .hidden = 0 },
@@ -88,6 +89,7 @@ static const meta registry[] = {
 	{ .name = ":_store_ls", .func = &meta_store_ls, .hidden = 1 },
 	{ .name = ":_store_edit", .func = &meta_store_edit, .hidden = 1 },
 	{ .name = ":_store_reload", .func = &meta_store_reload, .hidden = 1 },
+	{ .name = ":_store_where", .func = &meta_store_where, .hidden = 1 },
 };
 static const size_t registry_length = sizeof(registry) / sizeof(meta);
 
@@ -488,7 +490,7 @@ static int meta_store_load(uint32_t argc, char **argv, unused char **command) {
 }
 
 static int meta_store_save(uint32_t argc, char **argv, unused char **command) {
-	if (argc < 2) {
+	if (argc < 1) {
 		print_error("too few arguments\n");
 		return -1;
 	}
@@ -583,6 +585,17 @@ static int meta_store_reload(
 	}
 
 	return store_load();
+}
+
+static int meta_store_where(
+	uint32_t argc, unused char **argv, unused char **command) {
+	if (argc > 1) {
+		print_error("too many arguments\n");
+		return -1;
+	}
+
+	printf("%s\n", fs_conf_ctx());
+	return 0;
 }
 
 /** Internal commands */

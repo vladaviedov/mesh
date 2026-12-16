@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.4.0 (draft)
+## 0.5.0 (draft)
+
+- New meta commands:
+    - `:store where`
+
+## 0.4.0
 
 - Add context store (saving contexts to disk)
 - Disable warnings in release builds
