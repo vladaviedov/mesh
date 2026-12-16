@@ -86,6 +86,10 @@ char **vars_export(void) {
 }
 
 void vars_set(const char *key, const char *value) {
+	if (env_vars == NULL) {
+		env_vars = vec_new(sizeof(sh_var));
+	}
+
 	sh_var *find_res = find_sh_var(key, NULL);
 
 	if (find_res == NULL) {
@@ -104,6 +108,10 @@ void vars_set(const char *key, const char *value) {
 }
 
 const char *vars_get(const char *key) {
+	if (env_vars == NULL) {
+		env_vars = vec_new(sizeof(sh_var));
+	}
+
 	sh_var *find_res = find_sh_var(key, NULL);
 	if (find_res == NULL) {
 		return NULL;
@@ -113,6 +121,10 @@ const char *vars_get(const char *key) {
 }
 
 int vars_delete(const char *key) {
+	if (env_vars == NULL) {
+		env_vars = vec_new(sizeof(sh_var));
+	}
+
 	uint32_t index;
 	sh_var *find_res = find_sh_var(key, &index);
 	if (find_res == NULL) {
@@ -123,6 +135,10 @@ int vars_delete(const char *key) {
 }
 
 int vars_set_export(const char *key) {
+	if (env_vars == NULL) {
+		env_vars = vec_new(sizeof(sh_var));
+	}
+
 	sh_var *find_res = find_sh_var(key, NULL);
 	if (find_res == NULL) {
 		return -1;
