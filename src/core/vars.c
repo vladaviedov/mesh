@@ -27,11 +27,17 @@ typedef vector sh_var_vector;
 
 // Environment variable storage
 static sh_var_vector *env_vars = NULL;
+// Secret variable storage
+static sh_var_vector *secret_vars = NULL;
 // Export counter
 static uint32_t export_count = 0;
 
+static void set_internal(
+	const sh_var_vector *store, const char *key, const char *value);
+static const char *get_internal(const sh_var_vector *store, const char *key);
 static char *sh_var_to_string(const sh_var *var);
-static sh_var *find_sh_var(const char *key, uint32_t *index);
+static sh_var *find_sh_var(
+	const sh_var_vector *store, const char *key, uint32_t *index);
 static void delete_env_vars(void);
 
 void vars_import(char *const *env) {
@@ -91,21 +97,23 @@ void vars_set(const char *key, const char *value) {
 		env_vars = vec_new(sizeof(sh_var));
 	}
 
-	sh_var *find_res = find_sh_var(key, NULL);
+	set_internal(env_vars, key, value);
+}
 
-	if (find_res == NULL) {
-		// Create new variable
-		sh_var new_var = {
-			.key = strdup(key),
-			.value = (value == NULL) ? strdup("") : strdup(value),
-			.is_export = 0,
-		};
-		vec_push(env_vars, &new_var);
-	} else {
-		// Update existing
-		free(find_res->value);
-		find_res->value = strdup(value);
+void vars_secret_set(const char *key, const char *value) {
+	if (secret_vars == NULL) {
+		secret_vars = vec_new(sizeof(sh_var));
 	}
+
+	set_internal(secret_vars, key, value);
+}
+
+const char *vars_secret_get(const char *key) {
+	if (secret_vars == NULL) {
+		secret_vars = vec_new(sizeof(sh_var));
+	}
+
+	return get_internal(secret_vars, key);
 }
 
 const char *vars_get(const char *key) {
@@ -113,12 +121,7 @@ const char *vars_get(const char *key) {
 		env_vars = vec_new(sizeof(sh_var));
 	}
 
-	sh_var *find_res = find_sh_var(key, NULL);
-	if (find_res == NULL) {
-		return NULL;
-	}
-
-	return find_res->value;
+	return get_internal(env_vars, key);
 }
 
 int vars_delete(const char *key) {
@@ -127,7 +130,7 @@ int vars_delete(const char *key) {
 	}
 
 	uint32_t index;
-	sh_var *find_res = find_sh_var(key, &index);
+	sh_var *find_res = find_sh_var(env_vars, key, &index);
 	if (find_res == NULL) {
 		return -1;
 	}
@@ -140,7 +143,7 @@ int vars_set_export(const char *key) {
 		env_vars = vec_new(sizeof(sh_var));
 	}
 
-	sh_var *find_res = find_sh_var(key, NULL);
+	sh_var *find_res = find_sh_var(env_vars, key, NULL);
 	if (find_res == NULL) {
 		return -1;
 	}
@@ -177,6 +180,34 @@ void vars_print_all(int export_flag) {
 
 /** Internal */
 
+static void set_internal(
+	const sh_var_vector *store, const char *key, const char *value) {
+	sh_var *find_res = find_sh_var(store, key, NULL);
+
+	if (find_res == NULL) {
+		// Create new variable
+		sh_var new_var = {
+			.key = strdup(key),
+			.value = (value == NULL) ? strdup("") : strdup(value),
+			.is_export = 0,
+		};
+		vec_push(env_vars, &new_var);
+	} else {
+		// Update existing
+		free(find_res->value);
+		find_res->value = strdup(value);
+	}
+}
+
+static const char *get_internal(const sh_var_vector *store, const char *key) {
+	sh_var *find_res = find_sh_var(store, key, NULL);
+	if (find_res == NULL) {
+		return NULL;
+	}
+
+	return find_res->value;
+}
+
 /**
  * @brief Convert internal variable to export format.
  *
@@ -198,13 +229,15 @@ static char *sh_var_to_string(const sh_var *var) {
 /**
  * @brief Find shell variable entry by name.
  *
+ * @param[in] store - Variable store.
  * @param[in] key - Variable name.
  * @param[out] index - If not NULL and item was found, places index here.
  * @return Shell variable structure; NULL on error.
  */
-static sh_var *find_sh_var(const char *key, uint32_t *index) {
-	for (uint32_t i = 0; i < env_vars->count; i++) {
-		sh_var *entry = vec_at_mut(env_vars, i);
+static sh_var *find_sh_var(
+	const sh_var_vector *store, const char *key, uint32_t *index) {
+	for (uint32_t i = 0; i < store->count; i++) {
+		sh_var *entry = vec_at_mut(store, i);
 		if (strcmp(entry->key, key) == 0) {
 			if (index != NULL) {
 				*index = i;

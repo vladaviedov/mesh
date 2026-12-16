@@ -40,6 +40,22 @@ void vars_set(const char *key, const char *value);
 const char *vars_get(const char *key);
 
 /**
+ * @brief Create or edit a secret variable.
+ *
+ * @param[in] key - Variable name.
+ * @param[in] value - New variable value.
+ */
+void vars_secret_set(const char *key, const char *value);
+
+/**
+ * @brief Get value of a secret variable.
+ *
+ * @param[in] key - Variable name.
+ * @return Variable value; NULL on error.
+ */
+const char *vars_secret_get(const char *key);
+
+/**
  * @brief Delete environment variable.
  *
  * @param[in] key - Variable name.
