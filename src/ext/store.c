@@ -32,7 +32,7 @@
 
 static store_item_vector *store_list = NULL;
 
-static int load_directory(char *path);
+static int load_directory(const char *root);
 
 int store_load(void) {
 	char *ctx_path = fs_path_malloc();
@@ -67,22 +67,22 @@ const store_item_vector *store_get_list(void) {
 	return store_list;
 }
 
-static int load_directory(char *path) {
+static int load_directory(const char *root) {
 	if (store_list != NULL) {
 		vec_delete(store_list);
 	}
 	store_list = vec_new(sizeof(store_item));
 
-	DIR *store_dir = opendir(path);
+	DIR *store_dir = opendir(root);
 	if (store_dir == NULL) {
-		if (fs_mkdir_p(path) < 0) {
-			print_error("cannot create '%s': %s\n", path, strerror(errno));
+		if (fs_mkdir_p(root) < 0) {
+			print_error("cannot create '%s': %s\n", root, strerror(errno));
 			return -1;
 		}
 
-		store_dir = opendir(path);
+		store_dir = opendir(root);
 		if (store_dir == NULL) {
-			print_error("cannot access '%s': %s\n", path, strerror(errno));
+			print_error("cannot access '%s': %s\n", root, strerror(errno));
 			return -1;
 		}
 	}
@@ -108,6 +108,8 @@ static int load_directory(char *path) {
 #endif // _DIRENT_HAVE_D_TYPE
 
 		// Make full path
+		char *path = fs_path_malloc();
+		strcpy(path, root);
 		fs_path_cat(path, item->d_name);
 
 		// Portable implementation
@@ -116,6 +118,7 @@ static int load_directory(char *path) {
 			stat(path, &file_info);
 
 			if (!S_ISREG(file_info.st_mode) && !S_ISLNK(file_info.st_mode)) {
+				free(path);
 				continue;
 			}
 		}
@@ -125,16 +128,15 @@ static int load_directory(char *path) {
 		if (fp == NULL) {
 			print_error("failed to load '%s'. skipping...\n", path);
 			has_error = 1;
-			continue;
+			goto next_1;
 		}
 
 		char *line = NULL;
 		size_t _;
 		if (getline(&line, &_, fp) <= 0) {
 			print_error("failed to open '%s'. skipping...\n", path);
-			fclose(fp);
 			has_error = 1;
-			continue;
+			goto next_2;
 		}
 
 		// Remove newline
@@ -146,14 +148,14 @@ static int load_directory(char *path) {
 		if (strncmp(line, REQ_DIRECT, strlen(REQ_DIRECT)) != 0) {
 			print_error("'%s' has a bad header. skipping...\n", path);
 			has_error = 1;
-			goto next_file;
+			goto next_3;
 		}
 
 		char *name = line + strlen(REQ_DIRECT);
 		if (name[0] == '_') {
 			print_error("'%s' has a reserved name. skipping...\n", path);
 			has_error = 1;
-			goto next_file;
+			goto next_3;
 		}
 
 		store_item s = {
@@ -163,9 +165,12 @@ static int load_directory(char *path) {
 
 		vec_push(store_list, &s);
 
-next_file:
-		fclose(fp);
+next_3:
 		free(line);
+next_2:
+		fclose(fp);
+next_1:
+		free(path);
 	}
 
 	closedir(store_dir);
