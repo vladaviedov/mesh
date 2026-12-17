@@ -144,7 +144,8 @@ static cmd_res shell_cd(uint32_t argc, char **argv) {
 		if (saved_pwd == NULL) {
 			new_path = fs_real_cwd();
 		} else {
-			new_path = strdup(saved_pwd);
+			new_path = fs_path_malloc();
+			strcpy(new_path, saved_pwd);
 			fs_path_cat(new_path, path);
 			fs_normalize(new_path);
 		}
