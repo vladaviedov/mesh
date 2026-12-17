@@ -136,14 +136,18 @@ static cmd_res shell_cd(uint32_t argc, char **argv) {
 	}
 
 	// Compute new logical path
-	const char *saved_pwd = vars_secret_get("PWD");
 	char *new_path;
-	if (saved_pwd == NULL) {
-		new_path = fs_real_cwd();
+	if (path[0] == '/') {
+		new_path = strdup(path);
 	} else {
-		new_path = strdup(saved_pwd);
-		fs_path_cat(new_path, path);
-		fs_normalize(new_path);
+		const char *saved_pwd = vars_secret_get("PWD");
+		if (saved_pwd == NULL) {
+			new_path = fs_real_cwd();
+		} else {
+			new_path = strdup(saved_pwd);
+			fs_path_cat(new_path, path);
+			fs_normalize(new_path);
+		}
 	}
 
 	// Update vars
