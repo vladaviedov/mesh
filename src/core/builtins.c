@@ -20,6 +20,7 @@
 #include <c-utils/vector.h>
 
 #include "../util/error.h"
+#include "../util/fs.h"
 #include "../util/helper.h"
 #include "vars.h"
 
@@ -115,6 +116,11 @@ static cmd_res shell_cd(uint32_t argc, char **argv) {
 
 	// Get target path
 	const char *path = (argc == 1) ? vars_get("HOME") : argv[1];
+	if (path == NULL) {
+		print_error("cd: failed to navigate to $HOME");
+		return CMDRES_GENERAL;
+	}
+
 	if (strcmp(path, "-") == 0) {
 		if ((path = vars_get("OLDPWD")) == NULL) {
 			print_error("cd: nowhere to go\n");
@@ -129,12 +135,22 @@ static cmd_res shell_cd(uint32_t argc, char **argv) {
 		return CMDRES_GENERAL;
 	}
 
+	// Compute new logical path
+	const char *saved_pwd = vars_secret_get("PWD");
+	char *new_path;
+	if (saved_pwd == NULL) {
+		new_path = fs_real_cwd();
+	} else {
+		new_path = strdup(saved_pwd);
+		fs_path_cat(new_path, path);
+		fs_normalize(new_path);
+	}
+
 	// Update vars
 	vars_set("OLDPWD", vars_get("PWD"));
-	char *pwd = getcwd(NULL, 0);
-	vars_set("PWD", pwd);
-	vars_secret_set("PWD", pwd);
-	free(pwd);
+	vars_set("PWD", new_path);
+	vars_secret_set("PWD", new_path);
+	free(new_path);
 
 	return CMDRES_OK;
 }
@@ -197,13 +213,14 @@ static cmd_res shell_pwd(uint32_t argc, char **argv) {
 		}
 	}
 
-	if (flag_p) {
-		char *real_pwd = getcwd(NULL, 0);
+	const char *saved_pwd = vars_secret_get("PWD");
+	if (flag_p || saved_pwd == NULL) {
+		char *real_pwd = fs_real_cwd();
 		printf("%s\n", real_pwd);
 		free(real_pwd);
 		return CMDRES_OK;
 	}
 
-	printf("%s\n", vars_secret_get("PWD"));
+	printf("%s\n", saved_pwd);
 	return CMDRES_OK;
 }

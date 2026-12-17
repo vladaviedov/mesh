@@ -56,3 +56,10 @@ char *fs_real_cwd(void);
  * @note Allocated value (if not NULL).
  */
 char *fs_realpath(const char *path);
+
+/**
+ * @brief Remove relative elements from a mostly absolute path.
+ *
+ * @param[in,out] path - Input path.
+ */
+void fs_normalize(char *path);

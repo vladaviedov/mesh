@@ -89,15 +89,15 @@ char *fs_realpath(const char *path) {
 	char *trav = strchr(buf, '/');
 	while (trav != NULL) {
 		// Terminate string at slash
-		char bak = *trav;
-		*trav = '\0';
+		char bak = *(trav + 1);
+		*(trav + 1) = '\0';
 
 		// Stat the directory
 		struct stat st;
 		if (lstat(buf, &st) < 0) {
-			free(buf);
 			print_error(
 				"failed to stat directory at %s: %s\n", buf, strerror(errno));
+			free(buf);
 			return NULL;
 		}
 
@@ -122,11 +122,45 @@ char *fs_realpath(const char *path) {
 		}
 
 		// Restore state
-		*trav = bak;
-		trav = strchr(trav, '/');
+		*(trav + 1) = bak;
+		trav = strchr(trav + 1, '/');
 	}
 
 	return buf;
+}
+
+void fs_normalize(char *path) {
+	// First character guaranteed to be /
+	path++;
+
+	char *dest = path;
+	while (*path != '\0') {
+		char *start = path;
+		char *end = strchr(path, '/');
+		uint32_t len = end - start;
+
+		// This directory - remove
+		if (len == 1 && *start == '.') {
+			path = end;
+			continue;
+		}
+
+		// Parent directory - backtrack to last item
+		if (len == 2 && *start == '.' && *(start + 1) == '.') {
+			while (*(dest - 1) != '/') {
+				dest--;
+			}
+		}
+
+		// If relative element removed - need to move data
+		if (path != dest) {
+			memmove(dest, start, len);
+		}
+
+		// Update counters
+		path = end;
+		dest += len;
+	}
 }
 
 /**
