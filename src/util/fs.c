@@ -130,37 +130,45 @@ char *fs_realpath(const char *path) {
 }
 
 void fs_normalize(char *path) {
-	// First character guaranteed to be /
-	path++;
-
-	char *dest = path;
-	while (*path != '\0') {
-		char *start = path;
-		char *end = strchr(path, '/');
-		uint32_t len = end - start;
-
-		// This directory - remove
-		if (len == 1 && *start == '.') {
-			path = end;
-			continue;
-		}
-
-		// Parent directory - backtrack to last item
-		if (len == 2 && *start == '.' && *(start + 1) == '.') {
-			while (*(dest - 1) != '/') {
-				dest--;
-			}
-		}
-
-		// If relative element removed - need to move data
-		if (path != dest) {
-			memmove(dest, start, len);
-		}
-
-		// Update counters
-		path = end;
-		dest += len;
+	if (path == NULL) {
+		return;
 	}
+
+	// Save start pointer
+	char *dest = path;
+
+	// Each slash must be paired so, no more than PATH_MAX / 2 tokens
+	char *tokens[PATH_MAX / 2];
+	uint32_t head = 0;
+
+	// Break into tokens
+	char *token = strtok(path, "/");
+	while (token != NULL) {
+		if (strcmp(token, ".") == 0) {
+			// Skip current dir
+		} else if (strcmp(token, "..") == 0) {
+			// Pop previous token
+			head--;
+		} else {
+			// Push token
+			tokens[head++] = token;
+		}
+
+		token = strtok(NULL, "/");
+	}
+
+	// Reconstruct path
+	*dest++ = '/';
+	for (uint32_t i = 0; i < head; i++) {
+		uint32_t len = strlen(tokens[i]);
+		memmove(dest, tokens[i], len);
+		dest += len;
+
+		if (i != head - 1) {
+			*dest++ = '/';
+		}
+	}
+	*dest = '\0';
 }
 
 /**
