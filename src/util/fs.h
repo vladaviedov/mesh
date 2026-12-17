@@ -47,3 +47,12 @@ const char *fs_conf_ctx(void);
  * @note Allocated valued (if not NULL).
  */
 char *fs_real_cwd(void);
+
+/**
+ * @brief Get physical path (XSI realpath lite).
+ *
+ * @param[in] path - Absolute path (with or without symlinks).
+ * @return NULL on error; real path (no symlinks) otherwise.
+ * @note Allocated value (if not NULL).
+ */
+char *fs_realpath(const char *path);

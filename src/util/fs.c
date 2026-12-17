@@ -7,8 +7,6 @@
  * @brief Filesystem utility functions.
  */
 #define _POSIX_C_SOURCE 200809L
-#include "fs.h"
-
 #include <errno.h>
 #include <limits.h>
 #include <stdint.h>
@@ -19,6 +17,7 @@
 
 #include "../core/vars.h"
 #include "../util/error.h"
+#include "fs.h"
 
 #define CONF_ROOT ".config/mesh/"
 #define CONF_CTX (CONF_ROOT "ctx/")
@@ -71,9 +70,59 @@ const char *fs_conf_ctx(void) {
 char *fs_real_cwd(void) {
 	char *buf = fs_path_malloc();
 	if (getcwd(buf, PATH_MAX) == NULL) {
-		print_error("failed to access working directory\n");
+		print_error(
+			"failed to access working directory: %s\n", strerror(errno));
 		free(buf);
 		return NULL;
+	}
+
+	return buf;
+}
+
+char *fs_realpath(const char *path) {
+	if (path == NULL) {
+		return NULL;
+	}
+
+	char *buf = strdup(path);
+	char *trav = strchr(buf, '/');
+	while (trav != NULL) {
+		// Terminate string at slash
+		char bak = *trav;
+		*trav = '\0';
+
+		// Stat the directory
+		struct stat st;
+		if (lstat(buf, &st) < 0) {
+			free(buf);
+			print_error(
+				"failed to stat directory at %s: %s\n", buf, strerror(errno));
+			return NULL;
+		}
+
+		// If link, expand it
+		if (S_ISLNK(st.st_mode)) {
+			char *link_buf = fs_path_malloc();
+			int32_t new_size = readlink(buf, link_buf, PATH_MAX);
+			if (new_size < 0) {
+				print_error(
+					"failed to access link at %s: %s\n", buf, strerror(errno));
+				free(buf);
+				free(link_buf);
+				return NULL;
+			}
+
+			// Restart with new buffer
+			link_buf[new_size] = '\0';
+			free(buf);
+			buf = link_buf;
+			trav = strchr(link_buf, '/');
+			continue;
+		}
+
+		// Restore state
+		*trav = bak;
+		trav = strchr(trav, '/');
 	}
 
 	return buf;
