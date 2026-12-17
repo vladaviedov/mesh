@@ -26,6 +26,7 @@
 #include "grammar/parse.h"
 #include "nrl/histarr.h"
 #include "util/error.h"
+#include "util/fs.h"
 
 #define PS1_ROOT "# "
 #define PS1_USER "$ "
@@ -162,11 +163,22 @@ static void set_vars(void) {
 	snprintf(pid_str, PID_STR_MAX_LEN, "%d", pid);
 	vars_set("$", pid_str);
 
-	// PWD
-	char *pwd = getcwd(NULL, 0);
-	vars_set("PWD", pwd);
-	vars_secret_set("PWD", pwd);
-	free(pwd);
+	// Check that environment PWD and current pwd are physically the same
+	const char *env_pwd = vars_get("PWD");
+	char *phys_env_pwd = fs_realpath(env_pwd);
+	char *phys_real_pwd = fs_real_cwd();
+	if (phys_env_pwd == NULL || phys_real_pwd == NULL
+		|| strcmp(phys_env_pwd, phys_real_pwd) != 0) {
+		// Revert to real PWD
+		vars_set("PWD", phys_real_pwd);
+		vars_secret_set("PWD", phys_real_pwd);
+	} else {
+		// Trust logical PWD
+		vars_secret_set("PWD", env_pwd);
+	}
+
+	free(phys_env_pwd);
+	free(phys_real_pwd);
 }
 
 /**

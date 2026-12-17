@@ -7,6 +7,8 @@
  * @brief Filesystem utility functions.
  */
 #define _POSIX_C_SOURCE 200809L
+#include "fs.h"
+
 #include <errno.h>
 #include <limits.h>
 #include <stdint.h>
@@ -17,7 +19,6 @@
 
 #include "../core/vars.h"
 #include "../util/error.h"
-#include "fs.h"
 
 #define CONF_ROOT ".config/mesh/"
 #define CONF_CTX (CONF_ROOT "ctx/")
