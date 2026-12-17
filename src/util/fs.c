@@ -2,7 +2,7 @@
  * @file util/fs.c
  * @author Vladyslav Aviedov <vladaviedov at protonmail dot com>
  * @version 0.4.0
- * @date 2024
+ * @date 2024-2026
  * @license GPLv3.0
  * @brief Filesystem utility functions.
  */
@@ -12,13 +12,13 @@
 #include <errno.h>
 #include <limits.h>
 #include <stdint.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
 #include "../core/vars.h"
+#include "../util/error.h"
 
 #define CONF_ROOT ".config/mesh/"
 #define CONF_CTX (CONF_ROOT "ctx/")
@@ -66,6 +66,17 @@ const char *fs_conf_ctx(void) {
 	}
 
 	return path_conf_ctx;
+}
+
+char *fs_real_cwd(void) {
+	char *buf = fs_path_malloc();
+	if (getcwd(buf, PATH_MAX) == NULL) {
+		print_error("failed to access working directory\n");
+		free(buf);
+		return NULL;
+	}
+
+	return buf;
 }
 
 /**

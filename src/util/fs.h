@@ -2,7 +2,7 @@
  * @file util/fs.h
  * @author Vladyslav Aviedov <vladaviedov at protonmail dot com>
  * @version 0.4.0
- * @date 2024
+ * @date 2024-2026
  * @license GPLv3.0
  * @brief Filesystem utility functions.
  */
@@ -39,3 +39,11 @@ int fs_mkdir_p(const char *path);
  * @return File path to the directory.
  */
 const char *fs_conf_ctx(void);
+
+/**
+ * @brief Get real working directory.
+ *
+ * @return NULL on error; absolute path to the working directory otherwise.
+ * @note Allocated valued (if not NULL).
+ */
+char *fs_real_cwd(void);
